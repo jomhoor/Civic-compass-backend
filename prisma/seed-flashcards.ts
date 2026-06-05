@@ -248,7 +248,7 @@ async function main() {
     {
       type: 'TRUE_FALSE',
       front: 'آیا هر فردی حق شرکت در حکومت کشور خود را دارد؟',
-      back: 'بله. ماده ۲۱: (۱) هر کس حق دارد مستقیماً یا از طریق نمایندگان آزادانه انتخاب‌شده در اداره امور عمومی کشورش شرکت کند. (۲) هر کس حق دارد با تساوی شرایط به مشاغل عمومی کشورش دسترسی داشته باشد. (۳) اراده‌ی مردم اساس قدرت حکومت است؛ این اراده باید از طریق انتخاباتی ادواری و صادقانه، با رأی همگانی و مساوی به شکل مخفی، ابراز شود.',
+      back: 'بله. ماده ۲۱: (۱) هر کس حق دارد مستقیماً یا از طریق نمایندگان آزادانه انتخاب‌شده در اداره امور عمومی کشورش شرکت کند. (۲) هر کس حق دارد با تساوی شرایط به مشاغل عمومی کشورش دسترسی داشته باشد. (۳) اراده‌ی مردم اساس قدرت حکومت است؛ این اراده باید از طریق انتخاباتی ادواری و صادقانه، با رای همگانی و مساوی به شکل مخفی، ابراز شود.',
       frontEn: 'Does everyone have the right to take part in the government of their country?',
       backEn: 'Yes. Article 21: (1) Everyone has the right to take part in the government of their country, directly or through freely chosen representatives. (2) Everyone has the right to equal access to public service in their country. (3) The will of the people shall be the basis of the authority of government, expressed in periodic and genuine elections by universal and equal suffrage by secret ballot.',
       articleRef: 'Article 21',

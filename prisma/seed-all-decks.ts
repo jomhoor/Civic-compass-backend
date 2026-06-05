@@ -301,7 +301,7 @@ const iccpr: DeckData = {
     {
       type: 'ARTICLE',
       front: 'ماده ۲۵ میثاق حقوق مدنی و سیاسی چه حقوق سیاسی‌ای را تضمین می‌کند؟',
-      back: 'هر شهروند باید حق و امکان داشته باشد که بدون تبعیض و بدون محدودیت‌های غیرمعقول: الف) در اداره امور عمومی مستقیماً یا به واسطه نمایندگانی که آزادانه انتخاب شوند شرکت جوید. ب) در انتخابات ادواری واقعی که با آرای عمومی و مساوی و با رأی مخفی انجام می‌شود رأی بدهد و انتخاب شود به‌طوری‌که اراده آزاد رأی‌دهندگان بیان شود. پ) با حقوق مساوی به مشاغل عمومی کشور خود دسترسی داشته باشد.',
+      back: 'هر شهروند باید حق و امکان داشته باشد که بدون تبعیض و بدون محدودیت‌های غیرمعقول: الف) در اداره امور عمومی مستقیماً یا به واسطه نمایندگانی که آزادانه انتخاب شوند شرکت جوید. ب) در انتخابات ادواری واقعی که با آرای عمومی و مساوی و با رای مخفی انجام می‌شود رای بدهد و انتخاب شود به‌طوری‌که اراده آزاد رای‌دهندگان بیان شود. پ) با حقوق مساوی به مشاغل عمومی کشور خود دسترسی داشته باشد.',
       frontEn: 'What political rights does Article 25 of the ICCPR guarantee?',
       backEn: 'Every citizen shall have the right and the opportunity, without unreasonable restrictions: to take part in the conduct of public affairs; to vote and to be elected at genuine periodic elections by universal and equal suffrage and by secret ballot; and to have access, on general terms of equality, to public service in their country.',
       articleRef: 'Article 25',
@@ -554,7 +554,7 @@ const cedaw: DeckData = {
     {
       type: 'ARTICLE',
       front: 'ماده ۷ کنوانسیون رفع تبعیض علیه زنان چه حقوق سیاسی‌ای را تضمین می‌کند؟',
-      back: 'کشورهای عضو کلیه اقدامات مقتضی را به منظور رفع تبعیض علیه زنان در حیات سیاسی و عمومی کشور به عمل خواهند آورد و به‌ویژه حق رأی دادن در کلیه انتخابات و همه‌پرسی‌های عمومی، حق انتخاب شدن در کلیه نهادهای انتخابی، حق شرکت در تدوین سیاست دولت و اجرای آن و تصدی مشاغل دولتی و ایفای وظایف عمومی در تمام سطوح دولتی را برای زنان بر اساس تساوی با مردان تضمین خواهند نمود.',
+      back: 'کشورهای عضو کلیه اقدامات مقتضی را به منظور رفع تبعیض علیه زنان در حیات سیاسی و عمومی کشور به عمل خواهند آورد و به‌ویژه حق رای دادن در کلیه انتخابات و همه‌پرسی‌های عمومی، حق انتخاب شدن در کلیه نهادهای انتخابی، حق شرکت در تدوین سیاست دولت و اجرای آن و تصدی مشاغل دولتی و ایفای وظایف عمومی در تمام سطوح دولتی را برای زنان بر اساس تساوی با مردان تضمین خواهند نمود.',
       frontEn: 'What political rights does Article 7 of CEDAW guarantee?',
       backEn: 'States Parties shall take all appropriate measures to eliminate discrimination against women in the political and public life of the country, ensuring to women on equal terms with men: the right to vote in all elections and public referenda; the right to be eligible for election to all publicly elected bodies; and the right to participate in the formulation of government policy and to hold public office at all levels of government.',
       articleRef: 'Article 7',
@@ -703,7 +703,7 @@ const crpd: DeckData = {
     {
       type: 'ARTICLE',
       front: 'ماده ۲۹ کنوانسیون حقوق افراد دارای معلولیت چه حقوق سیاسی‌ای را تضمین می‌کند؟',
-      back: 'کشورهای عضو حقوق سیاسی افراد دارای معلولیت و فرصت بهره‌مندی از آن‌ها را بر اساس برابری با دیگران تضمین خواهند نمود: تضمین حق رأی دادن و انتخاب شدن، تضمین دسترسی به آیین‌نامه‌ها و تسهیلات رأی‌گیری و رأی مخفی، و ترویج مشارکت فعال در حیات سیاسی و عمومی.',
+      back: 'کشورهای عضو حقوق سیاسی افراد دارای معلولیت و فرصت بهره‌مندی از آن‌ها را بر اساس برابری با دیگران تضمین خواهند نمود: تضمین حق رای دادن و انتخاب شدن، تضمین دسترسی به آیین‌نامه‌ها و تسهیلات رای‌گیری و رای مخفی، و ترویج مشارکت فعال در حیات سیاسی و عمومی.',
       frontEn: 'What political rights does Article 29 of the CRPD guarantee?',
       backEn: 'States Parties shall guarantee to persons with disabilities political rights and the opportunity to enjoy them on an equal basis with others, including: guaranteeing the right and opportunity to vote and to be elected, ensuring that voting procedures and facilities are accessible, and promoting active participation in political and public life.',
       articleRef: 'Article 29',
