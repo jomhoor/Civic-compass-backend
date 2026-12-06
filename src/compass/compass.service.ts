@@ -100,11 +100,12 @@ export class CompassService {
   async getUserPublicProfile(userId: string) {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
-      select: { id: true, walletAddress: true, displayName: true, bio: true, createdAt: true },
+      select: { id: true, walletAddress: true, displayName: true, bio: true, createdAt: true, sharingMode: true },
     });
-    if (!user) return null;
+    // Only users who chose PUBLIC have a public profile; everyone else reads as not found.
+    if (!user || user.sharingMode !== 'PUBLIC') return null;
 
-    const { dimensions, confidence } = await this.calculateCompass(userId);
+    const { dimensions } = await this.calculateCompass(userId);
 
     // Truncate wallet for privacy: 0x1a2B...9f4C
     const wa = user.walletAddress;
@@ -118,8 +119,9 @@ export class CompassService {
       displayName: user.displayName,
       bio: user.bio,
       createdAt: user.createdAt,
-      dimensions,
-      confidence,
+      // Coarse position only (steps of 0.5), never the raw vector; no per-axis answer counts.
+      dimensions: coarsenDimensions(dimensions),
+      confidence: {},
     };
   }
 
@@ -286,4 +288,11 @@ export class CompassService {
     });
     return user;
   }
+}
+
+/** Round each axis to the nearest 0.5 so a shared or matched profile shows a direction, not a fingerprint. */
+export function coarsenDimensions(dims: Record<string, number>): Record<string, number> {
+  return Object.fromEntries(
+    Object.entries(dims).map(([axis, v]) => [axis, Math.round((v ?? 0) * 2) / 2]),
+  );
 }

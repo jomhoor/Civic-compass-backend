@@ -37,6 +37,7 @@ services:
       PORT: "3001"
       WEB_URL: ${WEB_URL:-https://civic.iranians.vote}
       JWT_SECRET: ${JWT_SECRET}
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-}
       NODE_ENV: production
     depends_on:
       civic-db:

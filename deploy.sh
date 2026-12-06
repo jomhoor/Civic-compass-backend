@@ -63,7 +63,7 @@ case "$1" in
 
   seed)
     echo "🌱 Seeding questionnaires..."
-    curl -s -X POST http://127.0.0.1:3001/api/questions/seed?force=true | head -c 500
+    curl -s -X POST http://127.0.0.1:3001/api/questions/seed | head -c 500
     echo ""
     echo "✅ Seed complete"
     ;;
@@ -86,7 +86,7 @@ case "$1" in
     echo "  restart  - Stop + start"
     echo "  logs     - Show logs (optional: logs civic-backend)"
     echo "  status   - Show service status"
-    echo "  seed     - Seed questionnaires (force)"
+    echo "  seed     - Add missing questionnaires (never deletes)"
     echo "  update   - Pull + rebuild + restart"
     exit 1
     ;;

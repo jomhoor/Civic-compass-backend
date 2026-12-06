@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { FlashcardsService } from './flashcards.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AdminGuard } from '../auth/admin.guard';
 
 @Controller('flashcards')
 export class FlashcardsController {
@@ -57,14 +58,14 @@ export class FlashcardsController {
   // ── Admin Endpoints ─────────────────────────────────────────
 
   /** Admin: list pending (unpaid) rewards. */
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(AdminGuard)
   @Get('admin/rewards/pending')
   async getPendingRewards() {
     return this.flashcardsService.getPendingRewards();
   }
 
   /** Admin: mark a reward as paid with tx hash. */
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(AdminGuard)
   @Post('admin/rewards/:rewardId/pay')
   async markRewardPaid(
     @Param('rewardId') rewardId: string,
@@ -74,7 +75,7 @@ export class FlashcardsController {
   }
 
   /** Admin: list notifications (completion events). */
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(AdminGuard)
   @Get('admin/notifications')
   async getNotifications(@Query('all') all?: string) {
     const onlyUnread = all !== 'true';
@@ -82,7 +83,7 @@ export class FlashcardsController {
   }
 
   /** Admin: mark a notification as read. */
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(AdminGuard)
   @Post('admin/notifications/:id/read')
   async markNotificationRead(@Param('id') id: string) {
     return this.flashcardsService.markNotificationRead(id);

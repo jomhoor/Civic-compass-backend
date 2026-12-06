@@ -1,5 +1,6 @@
 import { Body, Controller, Get, Post, Query, Req, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AdminGuard } from '../auth/admin.guard';
 import { QuestionsService } from './questions.service';
 
 @Controller('questions')
@@ -36,6 +37,7 @@ export class QuestionsController {
     return this.questionsService.getAllQuestions(questionnaireId);
   }
 
+  @UseGuards(AdminGuard)
   @Post()
   async createQuestion(
     @Body() body: { text: string; weights: Record<string, number>; order?: number },
@@ -43,8 +45,12 @@ export class QuestionsController {
     return this.questionsService.createQuestion(body);
   }
 
+  /**
+   * Idempotent: only adds questionnaires that are missing. The web calibration page
+   * calls it on load. The destructive force reseed is not reachable over HTTP.
+   */
   @Post('seed')
-  async seedQuestions(@Query('force') force?: string) {
-    return this.questionsService.seedCalibrationQuestions(force === 'true');
+  async seedQuestions() {
+    return this.questionsService.seedCalibrationQuestions(false);
   }
 }

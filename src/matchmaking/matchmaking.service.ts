@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { coarsenDimensions } from '../compass/compass.service';
 import { PrismaService } from '../prisma/prisma.service';
 
 const AXES = [
@@ -106,7 +107,8 @@ export class MatchmakingService {
             ? candidate.walletAddress
             : this.maskAddress(candidate.walletAddress),
           displayName: candidate.displayName,
-          dimensions: compass,
+          // Position is shown only once both sides accepted a connection, and then coarse.
+          dimensions: conn?.status === 'ACCEPTED' ? coarsenDimensions(compass) : {},
           score: parseFloat(score.toFixed(3)),
           mode,
           connectionStatus: conn?.status ?? null,
