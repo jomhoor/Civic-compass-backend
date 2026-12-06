@@ -96,8 +96,14 @@ export class AuthController {
     return this.authService.getUserById(req.user.userId);
   }
 
+  /**
+   * A user's record holds their wallet address and demographics, so only
+   * the user themselves may read it.
+   */
+  @UseGuards(JwtAuthGuard)
   @Get('user/:id')
-  async getUser(@Param('id') id: string) {
+  async getUser(@Req() req: any, @Param('id') id: string) {
+    if (id !== req.user.userId) throw new ForbiddenException();
     return this.authService.getUserById(id);
   }
 }
