@@ -12,6 +12,12 @@ const AXES = [
   'technology',
 ] as const;
 
+/**
+ * Smallest group analytics will describe. Below it an average or histogram can be one
+ * person's answers (e.g. a country with one sharing user), so the result comes back empty.
+ */
+export const MIN_ANALYTICS_SAMPLE = 5;
+
 export interface AggregateCompass {
   dimensions: Record<string, number>;
   sampleSize: number;
@@ -41,8 +47,8 @@ export class AnalyticsService {
    * Optionally filter by country.
    */
   async getAggregateCompass(country?: string): Promise<AggregateCompass> {
-    // Analytics use ALL compass data anonymously — no privacy filter
-    const where: any = {};
+    // Only users who chose to share (PUBLIC or SELECTIVE) count in analytics.
+    const where: any = { sharingMode: { in: ['PUBLIC', 'SELECTIVE'] } };
 
     if (country) {
       where.demographics = { country };
@@ -65,7 +71,7 @@ export class AnalyticsService {
     // Get the latest compass entry per user using a subquery approach
     const latestEntries = await this.getLatestEntriesForUsers(userIds);
 
-    if (latestEntries.length === 0) {
+    if (latestEntries.length < MIN_ANALYTICS_SAMPLE) {
       return {
         dimensions: Object.fromEntries(AXES.map((a) => [a, 0])),
         sampleSize: 0,
@@ -98,8 +104,8 @@ export class AnalyticsService {
    * Buckets: [-1, -0.6), [-0.6, -0.2), [-0.2, 0.2), [0.2, 0.6), [0.6, 1.0]
    */
   async getDistribution(country?: string): Promise<AxisDistribution[]> {
-    // Analytics use ALL compass data anonymously — no privacy filter
-    const where: any = {};
+    // Only users who chose to share (PUBLIC or SELECTIVE) count in analytics.
+    const where: any = { sharingMode: { in: ['PUBLIC', 'SELECTIVE'] } };
     if (country) {
       where.demographics = { country };
     }
@@ -110,7 +116,9 @@ export class AnalyticsService {
     });
 
     const userIds = users.map((u) => u.id);
-    const entries = await this.getLatestEntriesForUsers(userIds);
+    const found = await this.getLatestEntriesForUsers(userIds);
+    // Too few people to describe without exposing someone: report an empty distribution.
+    const entries = found.length < MIN_ANALYTICS_SAMPLE ? [] : found;
 
     const bucketDefs = [
       { range: '-1.0 – -0.6', min: -1.0, max: -0.6 },
@@ -157,18 +165,20 @@ export class AnalyticsService {
     const since = new Date();
     since.setMonth(since.getMonth() - months);
 
-    // Analytics use ALL compass data anonymously — no privacy filter
+    // Only users who chose to share (PUBLIC or SELECTIVE) count in analytics.
     const where: any = {
       createdAt: { gte: since },
+      user: { sharingMode: { in: ['PUBLIC', 'SELECTIVE'] } },
     };
 
     if (country) {
-      where.user = { demographics: { country } };
+      where.user.demographics = { country };
     }
 
     const entries = await this.prisma.compassEntry.findMany({
       where,
       select: {
+        userId: true,
         dimensions: true,
         createdAt: true,
       },
@@ -178,7 +188,7 @@ export class AnalyticsService {
     // Group by month
     const monthMap = new Map<
       string,
-      { sums: Record<string, number>; count: number }
+      { sums: Record<string, number>; count: number; users: Set<string> }
     >();
 
     for (const entry of entries) {
@@ -189,6 +199,7 @@ export class AnalyticsService {
         monthMap.set(key, {
           sums: Object.fromEntries(AXES.map((a) => [a, 0])),
           count: 0,
+          users: new Set<string>(),
         });
       }
 
@@ -198,6 +209,7 @@ export class AnalyticsService {
         bucket.sums[axis] += dims[axis] ?? 0;
       }
       bucket.count++;
+      bucket.users.add(entry.userId);
     }
 
     // Convert to trend points
@@ -209,6 +221,8 @@ export class AnalyticsService {
           (bucket.sums[axis] / bucket.count).toFixed(4),
         );
       }
+      // Too few distinct people that month: skip it (snapshots alone could be one person).
+      if (bucket.users.size < MIN_ANALYTICS_SAMPLE) continue;
       trends.push({ period, dimensions, sampleSize: bucket.count });
     }
 

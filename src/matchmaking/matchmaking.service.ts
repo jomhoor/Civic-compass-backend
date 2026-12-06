@@ -281,7 +281,7 @@ export class MatchmakingService {
   async setSharingMode(userId: string, mode: string) {
     return this.prisma.user.update({
       where: { id: userId },
-      data: { sharingMode: mode },
+      data: { sharingMode: mode, sharingModeChosenAt: new Date(), privacyPromptPending: false },
     });
   }
 
@@ -325,6 +325,7 @@ export class MatchmakingService {
       where: { id: userId },
       select: {
         sharingMode: true,
+        privacyPromptPending: true,
         displayName: true,
         matchThreshold: true,
         bio: true,

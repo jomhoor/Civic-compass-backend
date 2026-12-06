@@ -18,6 +18,8 @@ model User {
   displayName           String?
   bio                   String?
   sharingMode           String         @default("GHOST")
+  sharingModeChosenAt   DateTime?
+  privacyPromptPending  Boolean        @default(false)
   matchThreshold        Float          @default(0.8)
   chatPublicKey         String?
   createdAt             DateTime       @default(now())
