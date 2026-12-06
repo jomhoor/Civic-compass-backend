@@ -21,8 +21,10 @@ class SiweVerifyDto {
 }
 
 class ResearchAuthDto {
+  /** Ignored: research mode applies to the logged-in user. Kept so older clients still validate. */
   @IsString()
-  userId: string;
+  @IsOptional()
+  userId?: string;
 
   @IsString()
   inviteCode: string;
@@ -65,10 +67,12 @@ export class AuthController {
     return { user, token: `mock-jwt-${user.id}` };
   }
 
+  /** Research mode applies only to the logged-in user, never to an id in the body. */
+  @UseGuards(JwtAuthGuard)
   @Post('research')
-  async activateResearch(@Body() dto: ResearchAuthDto) {
+  async activateResearch(@Req() req: any, @Body() dto: ResearchAuthDto) {
     const user = await this.authService.activateResearchMode(
-      dto.userId,
+      req.user.userId,
       dto.inviteCode,
     );
     if (!user) {

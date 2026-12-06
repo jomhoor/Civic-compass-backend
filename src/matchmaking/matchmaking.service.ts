@@ -374,8 +374,9 @@ export class MatchmakingService {
         throw new Error('Connection request already pending');
       }
       if (existing.status === 'DECLINED' || existing.status === 'CANCELLED') {
+        await this.assertDiscoverable(receiverId);
         // Allow re-requesting after a decline/cancel by updating the existing record
-        return this.prisma.connectionRequest.update({
+        const renewed = await this.prisma.connectionRequest.update({
           where: { id: existing.id },
           data: {
             senderId,
@@ -390,10 +391,12 @@ export class MatchmakingService {
             receiver: { select: { id: true, displayName: true, walletAddress: true } },
           },
         });
+        return this.maskUnlessAccepted(renewed);
       }
     }
 
-    return this.prisma.connectionRequest.create({
+    await this.assertDiscoverable(receiverId);
+    const created = await this.prisma.connectionRequest.create({
       data: {
         senderId,
         receiverId,
@@ -406,6 +409,33 @@ export class MatchmakingService {
         receiver: { select: { id: true, displayName: true, walletAddress: true } },
       },
     });
+    return this.maskUnlessAccepted(created);
+  }
+
+  /**
+   * Only users who share their profile (PUBLIC or SELECTIVE) can receive a request.
+   * Anything else reads as not found, so a request can't probe whether a hidden user exists.
+   */
+  private async assertDiscoverable(receiverId: string) {
+    const receiver = await this.prisma.user.findUnique({
+      where: { id: receiverId },
+      select: { sharingMode: true },
+    });
+    if (!receiver || !['PUBLIC', 'SELECTIVE'].includes(receiver.sharingMode)) {
+      throw new Error('User not found');
+    }
+  }
+
+  /** Full wallet addresses only once both sides have agreed (status ACCEPTED). */
+  private maskUnlessAccepted<
+    T extends { status: string; sender?: { walletAddress: string }; receiver?: { walletAddress: string } },
+  >(conn: T): T {
+    if (conn.status === 'ACCEPTED') return conn;
+    const out: any = { ...conn };
+    for (const side of ['sender', 'receiver'] as const) {
+      if (out[side]) out[side] = { ...out[side], walletAddress: this.maskAddress(out[side].walletAddress) };
+    }
+    return out;
   }
 
   /**
@@ -449,7 +479,7 @@ export class MatchmakingService {
       },
     });
 
-    return updated;
+    return this.maskUnlessAccepted(updated);
   }
 
   /**
@@ -483,7 +513,7 @@ export class MatchmakingService {
    * Get all incoming connection requests for a user.
    */
   async getIncomingRequests(userId: string) {
-    return this.prisma.connectionRequest.findMany({
+    const requests = await this.prisma.connectionRequest.findMany({
       where: {
         receiverId: userId,
         status: 'PENDING',
@@ -499,6 +529,7 @@ export class MatchmakingService {
       },
       orderBy: { createdAt: 'desc' },
     });
+    return requests.map((r) => this.maskUnlessAccepted(r));
   }
 
   /**

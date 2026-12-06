@@ -23,3 +23,18 @@ describe('AuthController GET user/:id', () => {
     expect(authService.getUserById).not.toHaveBeenCalled();
   });
 });
+
+describe('AuthController POST research', () => {
+  const authService = { activateResearchMode: jest.fn(async (id: string) => ({ id })) };
+  const controller = new AuthController(authService as any);
+
+  it('requires a login', () => {
+    const guards = Reflect.getMetadata(GUARDS_METADATA, AuthController.prototype.activateResearch);
+    expect(guards).toContain(JwtAuthGuard);
+  });
+
+  it('applies to the logged-in user, not the id in the body', async () => {
+    await controller.activateResearch({ user: { userId: 'me' } }, { userId: 'someone-else', inviteCode: 'X' });
+    expect(authService.activateResearchMode).toHaveBeenCalledWith('me', 'X');
+  });
+});
